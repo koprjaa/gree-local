@@ -1,0 +1,12 @@
+# Project: gree-local
+# File: .gitignore
+# Description: Ignore build output and local site files.
+# Author: Jan Alexandr Kopřiva
+# License: AGPL-3.0-or-later
+/target/
+# key of the paired unit, created by `gree-ac --list`; see device.json.example
+device.json
+config.toml
+state.json
+*.log
+.DS_Store

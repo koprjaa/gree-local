@@ -1,0 +1,35 @@
+# Project: gree-local
+# File: deploy/config.example.toml
+# Description: Example site configuration. Copy to config.toml next to the binaries and keep it out of git.
+# Author: Jan Alexandr Kopřiva
+# License: AGPL-3.0-or-later
+
+# The paired unit. Get ip, mac and key from `gree-ac --list` (it writes device.json).
+[unit]
+ip = "192.168.1.50"
+mac = "aabbcc112233"
+key = "0123456789abcdef"
+
+# gree-auto and gree-ui
+[auto]
+state = "/home/pi/gree/state.json"
+log = "/home/pi/gree/gree-auto.log"
+latitude = 50.08
+longitude = 14.42
+# Teltonika EYE sensor in the room; leave out to use the unit's own sensor.
+eye_mac = "7C:D9:F4:00:00:00"
+eye_unit = "eye-scan"
+
+# Phones whose presence on the LAN means someone is home: IP address = name.
+[auto.phones]
+"192.168.1.10" = "phone-a"
+"192.168.1.11" = "phone-b"
+
+[ui]
+listen = "127.0.0.1:8089"
+title = "Living room"
+
+# gree-watch, on a second device
+[watch]
+host = "192.168.1.2"
+state = "/srv/gree-watch/state.json"

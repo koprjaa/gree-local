@@ -1,0 +1,26 @@
+# Project: gree-local
+# File: deploy/eye-scan.service
+# Description: Passive BLE scan for the Teltonika EYE sensor over raw HCI, without bluetoothd; readings go to the journal.
+# Author: Jan Alexandr Kopřiva
+# License: AGPL-3.0-or-later
+[Unit]
+Description=Teltonika EYE sensor BLE scan (raw HCI, no bluetoothd)
+After=hciuart.service
+
+[Service]
+ExecStart=/opt/gree-local/eye-scan 60
+Restart=always
+RestartSec=10
+DynamicUser=yes
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+# AF_BLUETOOTH only works in the init network namespace, so no PrivateNetwork
+RestrictAddressFamilies=AF_BLUETOOTH AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+OOMScoreAdjust=500
+
+[Install]
+WantedBy=multi-user.target

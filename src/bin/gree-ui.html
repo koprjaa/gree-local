@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>{{TITLE}}</title>
+<style>
+:root{
+  --bg:#f2f2f7;
+  --card:#ffffff;
+  --fill:rgba(120,120,128,.12);
+  --fill-2:rgba(120,120,128,.2);
+  --ink:#000;
+  --ink-2:rgba(60,60,67,.6);
+  --ink-3:rgba(60,60,67,.3);
+  --sep:rgba(60,60,67,.12);
+  --accent:#8e8e93;
+  --on-accent:#fff;
+  --red:#ff3b30;
+  --green:#34c759;
+  --radius:22px;
+  font:100%/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000;
+    --card:#1c1c1e;
+    --fill:rgba(120,120,128,.24);
+    --fill-2:rgba(120,120,128,.36);
+    --ink:#fff;
+    --ink-2:rgba(235,235,245,.6);
+    --ink-3:rgba(235,235,245,.3);
+    --sep:rgba(84,84,88,.6);
+    --red:#ff453a;
+    --green:#30d158;
+  }
+}
+/* accent follows the running mode, like the Home app tints a thermostat */
+body[data-mode="1"]{--accent:#0a84ff}
+body[data-mode="4"]{--accent:#ff9500}
+body[data-mode="2"]{--accent:#30b0c7}
+body[data-mode="3"]{--accent:#8e8e93}
+body[data-mode="0"]{--accent:#34c759}
+body[data-mode="off"]{--accent:#8e8e93}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{
+  color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+          max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+}
+.wrap{max-width:30rem;margin:0 auto;display:grid;gap:14px;transition:opacity .2s ease}
+body.stale .wrap{opacity:.5}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 2px}
+h1{font-size:2.125rem;line-height:1.1;font-weight:700;letter-spacing:-.022em}
+.status{display:flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.dot[data-bad]{background:var(--red)}
+
+.err{background:var(--card);border-radius:14px;padding:12px 16px;color:var(--red);font-size:.9375rem}
+
+/* cards */
+.card{background:var(--card);border-radius:var(--radius);padding:20px}
+.label{font-size:.8125rem;font-weight:600;letter-spacing:.01em;color:var(--ink-2);margin-bottom:12px}
+
+/* hero readout */
+.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px 16px}
+.hero .big{font-size:4.5rem;line-height:.95;font-weight:300;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.hero .big i{font-style:normal;font-size:.42em;font-weight:400;color:var(--ink-2);vertical-align:.95em;margin-left:2px}
+.hero .cap{font-size:.9375rem;color:var(--ink-2);margin-top:6px}
+.hero .side{text-align:right}
+.hero .set{font-size:1.75rem;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.hero .mode{font-size:1.0625rem;font-weight:600}
+.flags{grid-column:1/-1;font-size:.875rem;color:var(--ink-2)}
+.flags:empty{display:none}
+.read.off .big,.read.off .set{color:var(--ink-3)}
+
+/* temperature control */
+.dial{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+.step{
+  width:44px;height:44px;border-radius:50%;border:0;background:var(--fill);
+  color:var(--ink);font:inherit;font-size:1.5rem;line-height:1;font-weight:500;cursor:pointer;
+}
+input[type=range]{
+  --pct:50%;
+  -webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:30px;border-radius:15px;
+  background:linear-gradient(to right,var(--accent) 0 var(--pct),var(--fill) var(--pct) 100%);
+}
+input[type=range]::-moz-range-track{height:30px;border-radius:15px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:30px;border-radius:15px;background:var(--accent)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.06)}
+input[type=range]::-moz-range-thumb{
+  width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.scale{display:flex;justify-content:space-between;margin-top:4px;font-size:.75rem;color:var(--ink-3);font-variant-numeric:tabular-nums;padding:0 6px}
+
+/* segmented mode control */
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--fill);border-radius:12px;padding:2px}
+.seg button{
+  border:0;background:transparent;color:var(--ink);font:inherit;font-size:.875rem;font-weight:500;
+  min-height:40px;border-radius:10px;cursor:pointer;
+}
+.seg button[aria-pressed="true"]{background:var(--card);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{background:#636366}}
+
+/* Control Center style tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{
+  aspect-ratio:1;border:0;border-radius:18px;background:var(--fill);color:var(--ink);
+  font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px;text-align:left;
+}
+.tile svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+
+/* automation */
+.auto p{font-size:.9375rem;line-height:1.45}
+.auto p b{font-weight:600}
+.auto .tail{display:block;margin-top:8px;font-size:.75rem;line-height:1.4;color:var(--ink-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.resume{
+  margin-top:14px;width:100%;min-height:48px;border:0;border-radius:14px;
+  background:var(--accent);color:var(--on-accent);font:inherit;font-size:1.0625rem;font-weight:600;cursor:pointer;
+}
+
+/* press feedback lives on pointer-down */
+button{transition:transform .12s ease-out,background-color .2s ease,color .2s ease;touch-action:manipulation}
+button:active:not(:disabled){transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+
+@media (min-width:44rem){
+  .hero .big{font-size:5.5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  button:active:not(:disabled){transform:none}
+}
+@media (prefers-contrast:more){
+  .card,.err{box-shadow:0 0 0 1px var(--ink-3)}
+  .tile,.step,.seg{box-shadow:inset 0 0 0 1px var(--ink-3)}
+}
+</style>
+</head>
+<body data-mode="off">
+<div class="wrap">
+
+  <header>
+    <h1>{{TITLE}}</h1>
+    <span class="status"><span class="dot" id="dot"></span><span id="ts">Connecting</span></span>
+  </header>
+
+  <div class="err" id="err" role="alert" hidden></div>
+
+  <section class="card read" id="read" aria-label="Status">
+    <div class="hero">
+      <div>
+        <div class="big" id="room">--<i>°</i></div>
+        <div class="cap">Room</div>
+      </div>
+      <div class="side">
+        <div class="mode" id="mode">--</div>
+        <div class="set" id="target">--°</div>
+      </div>
+      <div class="flags" id="flags"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="l-temp">
+    <div class="label" id="l-temp">Set temperature</div>
+    <div class="dial">
+      <button class="step" data-step="-1" aria-label="One degree less">&minus;</button>
+      <div>
+        <input type="range" id="slider" min="16" max="30" step="1" value="22"
+               aria-label="Set temperature in degrees Celsius">
+        <div class="scale"><span>16°</span><span>23°</span><span>30°</span></div>
+      </div>
+      <button class="step" data-step="1" aria-label="One degree more">+</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="l-mode">
+    <div class="label" id="l-mode">Mode</div>
+    <div class="seg" id="modes" role="group" aria-labelledby="l-mode">
+      <button data-mod="4">Heat</button>
+      <button data-mod="1">Cool</button>
+      <button data-mod="2">Dry</button>
+      <button data-mod="3">Fan</button>
+      <button data-mod="0">Auto</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Functions">
+    <div class="tiles">
+      <button class="tile pow" id="pow" aria-label="Power">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+        <span id="powtext">On</span>
+      </button>
+      <button class="tile" data-tog="Tur">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>
+        <span>Turbo</span>
+      </button>
+      <button class="tile" data-tog="SvSt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19 13 11"/></svg>
+        <span>Eco</span>
+      </button>
+      <button class="tile" data-tog="Lig">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg>
+        <span>Light</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="card auto" aria-labelledby="l-auto">
+    <div class="label" id="l-auto">Automation</div>
+    <p id="autotext">Loading</p>
+    <span class="tail" id="autolast"></span>
+    <button class="resume" id="resume" hidden>Back to automation</button>
+  </section>
+
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const MODES = {0:"Auto",1:"Cool",2:"Dry",3:"Fan",4:"Heat"};
+let cur = null, busy = false, timer = null;
+
+function fillSlider(){
+  const s = $("#slider");
+  s.style.setProperty("--pct", ((s.value - s.min) / (s.max - s.min) * 100) + "%");
+}
+
+function paint(d){
+  cur = d;
+  const a = d.ac, on = a.Pow === 1;
+  document.body.dataset.mode = on ? String(a.Mod) : "off";
+  $("#read").classList.toggle("off", !on);
+  $("#room").innerHTML   = d.room + '<i>°</i>';
+  $("#target").textContent = a.SetTem + '°';
+  $("#mode").textContent = on ? (MODES[a.Mod] || "?") : "Off";
+
+  const f = [];
+  if (a.Tur)  f.push("Turbo");
+  if (a.SvSt) f.push("Eco");
+  if (!a.Lig) f.push("Light off");
+  $("#flags").textContent = on ? f.join(", ") : "";
+
+  $("#slider").value = a.SetTem;
+  fillSlider();
+  $("#pow").setAttribute("aria-pressed", on);
+  $("#powtext").textContent = on ? "On" : "Off";
+  document.querySelectorAll("[data-mod]").forEach(b =>
+    b.setAttribute("aria-pressed", on && +b.dataset.mod === a.Mod));
+  document.querySelectorAll("[data-tog]").forEach(b =>
+    b.setAttribute("aria-pressed", !!a[b.dataset.tog]));
+
+  const au = d.auto;
+  $("#autotext").innerHTML = au.paused
+    ? 'Paused until <b>' + au.until + '</b>. It takes over again after that.'
+    : '<b>' + au.why + '</b>, target <b>' + au.target + '°</b>. A manual change pauses it for 2 hours.';
+  $("#autolast").textContent = au.last;
+  $("#resume").hidden = !au.paused;
+
+  $("#ts").textContent = d.ts;
+  $("#dot").removeAttribute("data-bad");
+  $("#err").hidden = true;
+  document.body.classList.remove("stale");
+}
+
+function fail(m){
+  $("#err").hidden = false;
+  $("#err").textContent = m;
+  $("#dot").setAttribute("data-bad", "");
+  $("#ts").textContent = "Offline";
+  document.body.classList.add("stale");
+}
+
+// Network errors and rendering errors must NOT share one catch, otherwise every
+// bug in paint() shows up as "server not responding".
+async function call(url, opts, netMsg){
+  let d;
+  try{
+    const r = await fetch(url, opts);
+    d = await r.json();
+  }catch(e){ fail(netMsg); return; }
+  if (!d.ok) return fail(d.err);
+  try{ paint(d); }
+  catch(e){ fail("Rendering error: " + e.message); }
+}
+
+const pull = () => busy ? undefined : call("/api/state", undefined, "Server not responding.");
+
+async function push(vals){
+  if (busy) return;
+  busy = true;
+  document.body.classList.add("stale");
+  await call("/api/set", {method:"POST", body: JSON.stringify(vals)}, "Command failed.");
+  busy = false;
+}
+
+$("#pow").onclick = () => push({Pow: cur && cur.ac.Pow ? 0 : 1});
+document.querySelectorAll("[data-mod]").forEach(b =>
+  b.onclick = () => push({Mod: +b.dataset.mod}));
+document.querySelectorAll("[data-tog]").forEach(b =>
+  b.onclick = () => push({[b.dataset.tog]: cur && cur.ac[b.dataset.tog] ? 0 : 1}));
+document.querySelectorAll("[data-step]").forEach(b =>
+  b.onclick = () => push({SetTem: (+$("#slider").value) + (+b.dataset.step)}));
+
+$("#slider").oninput = () => {            // instant feedback, command only after release
+  fillSlider();
+  $("#target").textContent = $("#slider").value + '°';
+  clearTimeout(timer);
+  timer = setTimeout(() => push({SetTem: +$("#slider").value}), 450);
+};
+
+$("#resume").onclick = () =>
+  call("/api/auto", {method:"POST", body:"{}"}, "Could not resume the automation.");
+
+fillSlider();
+pull();
+setInterval(pull, 10000);
+document.addEventListener("visibilitychange", () => !document.hidden && pull());
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Project: gree-local
+# File: deploy/crontab.example
+# Description: Cron lines for the automation host and the watchdog device.
+# Author: Jan Alexandr Kopřiva
+# License: AGPL-3.0-or-later
+
+# automation host (user crontab): one decision per minute
+* * * * * /home/pi/gree/bin/gree-auto --config /home/pi/gree/config.toml >/dev/null 2>&1
+
+# watchdog device (root crontab on the router)
+*/5 * * * * /srv/gree-watch/gree-watch --config /srv/gree-watch/config.toml

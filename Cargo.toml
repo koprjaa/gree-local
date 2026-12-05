@@ -1,0 +1,35 @@
+# Project: gree-local
+# File: Cargo.toml
+# Description: Package, binaries and dependencies.
+# Author: Jan Alexandr Kopřiva
+# License: AGPL-3.0-or-later
+[package]
+name = "gree-local"
+version = "1.0.0"
+edition = "2021"
+authors = ["Jan Alexandr Kopřiva"]
+license = "AGPL-3.0-or-later"
+description = "Local control of Gree air conditioners, with notes from reverse engineering the WiFi module."
+repository = "https://github.com/koprjaa/gree-local"
+
+[dependencies]
+aes = "0.9"
+aes-gcm = "0.11"
+base64 = "0.23"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+ecb = { version = "0.2", features = ["alloc"] }
+if-addrs = "0.15"
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tiny_http = "0.12"
+toml = { version = "0.9", default-features = false, features = ["parse", "serde"] }
+ureq = "3"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+strip = true
+lto = true
+opt-level = "s"
