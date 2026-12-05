@@ -19,6 +19,9 @@ use std::io::Read;
 use tiny_http::{Header, Method, Request, Response, Server};
 
 const PAGE: &str = include_str!("gree-ui.html");
+const ICON_SVG: &str = include_str!("gree-ui-icon.svg");
+const ICON_64: &[u8] = include_bytes!("gree-ui-icon-64.png");
+const ICON_180: &[u8] = include_bytes!("gree-ui-icon-180.png");
 const HOLD_HOURS: i64 = 2;
 const COLS: [&str; 7] = ["Pow", "Mod", "SetTem", "SvSt", "Tur", "TemSen", "Lig"];
 const TEMP_MIN: i64 = 16;
@@ -56,6 +59,15 @@ fn handle(mut req: Request, cfg: &Config, ac: &AutoCfg, page: &str) {
         (Method::Get, p) if p == "/" || p.starts_with("/?") => {
             (200, "text/html; charset=utf-8", page.to_string())
         }
+        (Method::Get, "/icon.svg") => {
+            return respond(req, 200, "image/svg+xml", ICON_SVG.as_bytes().to_vec());
+        }
+        (Method::Get, "/icon-64.png" | "/favicon.ico") => {
+            return respond(req, 200, "image/png", ICON_64.to_vec());
+        }
+        (Method::Get, "/apple-touch-icon.png" | "/apple-touch-icon-precomposed.png") => {
+            return respond(req, 200, "image/png", ICON_180.to_vec());
+        }
         (Method::Get, "/api/state") => json_reply(snapshot(cfg, ac)),
         (Method::Post, "/api/auto") => {
             set_hold(ac, 0);
@@ -72,6 +84,15 @@ fn handle(mut req: Request, cfg: &Config, ac: &AutoCfg, page: &str) {
         .with_status_code(code)
         .with_header(header("Content-Type", ctype))
         .with_header(header("Cache-Control", "no-store"));
+    let _ = req.respond(resp);
+}
+
+/// Static assets; they change only with a new build, so the browser may cache them for a day.
+fn respond(req: Request, code: u16, ctype: &str, body: Vec<u8>) {
+    let resp = Response::from_data(body)
+        .with_status_code(code)
+        .with_header(header("Content-Type", ctype))
+        .with_header(header("Cache-Control", "public, max-age=86400"));
     let _ = req.respond(resp);
 }
 

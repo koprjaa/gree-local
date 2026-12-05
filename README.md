@@ -17,6 +17,12 @@ It runs one Gree wall unit (a Syen Bora Plus) in a flat without the vendor cloud
 | `eye-scan` | Raspberry Pi, systemd | reads a Teltonika EYE temperature and humidity sensor over raw Bluetooth HCI, without bluetoothd |
 | `gree-watch` | router, cron every 5 minutes | puts the unit into Auto if the Pi stops answering |
 
+![Web control on a desktop](docs/img/ui-desktop-light.png)
+
+| Phone, light | Phone, dark |
+|---|---|
+| <img src="docs/img/ui-phone-light.png" width="300" alt="Web control on a phone, light"> | <img src="docs/img/ui-phone-dark.png" width="300" alt="Web control on a phone, dark"> |
+
 What the unit does and does not do, learned on the way:
 
 - [docs/protocol.md](docs/protocol.md): the LAN protocol, its encryption, the columns, and the traps (Fahrenheit after a blind write, the beep that comes back, the cloud check in firmware 1.31)

@@ -8,6 +8,10 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>{{TITLE}}</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="{{TITLE}}">
 <style>
 :root{
   --bg:#f2f2f7;
@@ -143,8 +147,37 @@ button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var
 button:disabled{opacity:.4}
 [hidden]{display:none!important}
 
-@media (min-width:44rem){
-  .hero .big{font-size:5.5rem}
+/* desktop: two columns, reading the state on the left, controls on the right */
+@media (min-width:56rem){
+  body{padding:48px 40px}
+  .wrap{
+    max-width:64rem;gap:20px;
+    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+    grid-template-areas:
+      "head head"
+      "err  err"
+      "status mode"
+      "status func"
+      "temp automation";
+    align-items:start;
+  }
+  .a-head{grid-area:head;padding:0 4px 4px}
+  .a-err{grid-area:err}
+  .a-status{grid-area:status;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;padding:28px}
+  .a-temp{grid-area:temp}
+  .a-mode{grid-area:mode}
+  .a-func{grid-area:func}
+  .a-auto{grid-area:automation;align-self:stretch}
+  h1{font-size:2.5rem}
+  .hero{min-height:15rem}
+  .hero .big{font-size:7.5rem}
+  .hero .set{font-size:2.25rem}
+  .hero .mode{font-size:1.25rem}
+  .tile{aspect-ratio:auto;min-height:96px}
+}
+@media (min-width:56rem) and (hover:hover){
+  .step:hover,.seg button:hover:not([aria-pressed="true"]),.tile:hover:not([aria-pressed="true"]){background:var(--fill-2)}
+  .tile[aria-pressed="true"]:hover,.resume:hover{filter:brightness(1.06)}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important}
@@ -159,14 +192,14 @@ button:disabled{opacity:.4}
 <body data-mode="off">
 <div class="wrap">
 
-  <header>
+  <header class="a-head">
     <h1>{{TITLE}}</h1>
     <span class="status"><span class="dot" id="dot"></span><span id="ts">Connecting</span></span>
   </header>
 
-  <div class="err" id="err" role="alert" hidden></div>
+  <div class="err a-err" id="err" role="alert" hidden></div>
 
-  <section class="card read" id="read" aria-label="Status">
+  <section class="card read a-status" id="read" aria-label="Status">
     <div class="hero">
       <div>
         <div class="big" id="room">--<i>°</i></div>
@@ -180,7 +213,7 @@ button:disabled{opacity:.4}
     </div>
   </section>
 
-  <section class="card" aria-labelledby="l-temp">
+  <section class="card a-temp" aria-labelledby="l-temp">
     <div class="label" id="l-temp">Set temperature</div>
     <div class="dial">
       <button class="step" data-step="-1" aria-label="One degree less">&minus;</button>
@@ -193,7 +226,7 @@ button:disabled{opacity:.4}
     </div>
   </section>
 
-  <section class="card" aria-labelledby="l-mode">
+  <section class="card a-mode" aria-labelledby="l-mode">
     <div class="label" id="l-mode">Mode</div>
     <div class="seg" id="modes" role="group" aria-labelledby="l-mode">
       <button data-mod="4">Heat</button>
@@ -204,7 +237,7 @@ button:disabled{opacity:.4}
     </div>
   </section>
 
-  <section class="card" aria-label="Functions">
+  <section class="card a-func" aria-label="Functions">
     <div class="tiles">
       <button class="tile pow" id="pow" aria-label="Power">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
@@ -225,7 +258,7 @@ button:disabled{opacity:.4}
     </div>
   </section>
 
-  <section class="card auto" aria-labelledby="l-auto">
+  <section class="card auto a-auto" aria-labelledby="l-auto">
     <div class="label" id="l-auto">Automation</div>
     <p id="autotext">Loading</p>
     <span class="tail" id="autolast"></span>
