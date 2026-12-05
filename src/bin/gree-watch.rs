@@ -85,7 +85,7 @@ fn host_alive(host: &str) -> bool {
 /// Turris OS notification (e-mail per the router's settings).
 fn notify(msg: &str) {
     let _ = Command::new("create_notification")
-        .args(["-s", "error", msg, msg]) // message in Czech and English slots
+        .args(["-s", "error", msg])
         .status();
     let _ = Command::new("notifier").status();
 }
