@@ -341,7 +341,7 @@ async function push(vals){
   if (busy) return;
   busy = true;
   document.body.classList.add("stale");
-  await call("/api/set", {method:"POST", body: JSON.stringify(vals)}, "Command failed.");
+  await call("/api/set", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(vals)}, "Command failed.");
   busy = false;
 }
 
@@ -361,7 +361,7 @@ $("#slider").oninput = () => {            // instant feedback, command only afte
 };
 
 $("#resume").onclick = () =>
-  call("/api/auto", {method:"POST", body:"{}"}, "Could not resume the automation.");
+  call("/api/auto", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"}, "Could not resume the automation.");
 
 fillSlider();
 pull();

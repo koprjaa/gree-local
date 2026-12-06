@@ -55,7 +55,20 @@ fn main() {
 fn handle(mut req: Request, cfg: &Config, ac: &AutoCfg, page: &str) {
     let path = req.url().to_string();
     let method = req.method().clone();
+    // CSRF: a foreign page can POST text/plain without a preflight, but not application/json
+    let json_body = req.headers().iter().any(|h| {
+        h.field.equiv("Content-Type")
+            && h.value
+                .as_str()
+                .to_ascii_lowercase()
+                .starts_with("application/json")
+    });
     let (code, ctype, body) = match (method, path.as_str()) {
+        (Method::Post, _) if !json_body => (
+            415,
+            "text/plain; charset=utf-8",
+            "Content-Type must be application/json".into(),
+        ),
         (Method::Get, p) if p == "/" || p.starts_with("/?") => {
             (200, "text/html; charset=utf-8", page.to_string())
         }
