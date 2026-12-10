@@ -78,8 +78,12 @@ fn matches_python_fixtures() {
             "dry_by_rh" => dry_by_rh(opt_f(&a[0]), opt_i(&a[1])) == out.as_bool().unwrap(),
             "heat_setpoint" => {
                 let before = a[0].as_bool();
-                let (set, on) =
-                    heat_setpoint(before, a[1].as_f64().unwrap(), a[2].as_f64().unwrap());
+                let (set, on) = heat_setpoint(
+                    before,
+                    a[1].as_f64().unwrap(),
+                    a[2].as_f64().unwrap(),
+                    false,
+                );
                 set == out[0].as_i64().unwrap() && on == out[1].as_bool().unwrap()
             }
             "turbo_wanted" => {
@@ -100,6 +104,7 @@ fn matches_python_fixtures() {
                     a[0].as_i64().unwrap(),
                     a[1].as_bool().unwrap(),
                     a[2].as_i64().unwrap(),
+                    false,
                 ) == out.as_i64().unwrap()
             }
             "eye_parse" => {

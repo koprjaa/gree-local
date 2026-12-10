@@ -47,6 +47,10 @@ pub const HEAT_SET_OFFSET: f64 = 2.0;
 pub const SET_MAX: i64 = 30;
 /// Lowest heating SetTem; with the ceiling sensor well above it, the unit idles.
 pub const HEAT_IDLE_SET: i64 = 16;
+/// Heating SetTem in the evening and at night. SET_MAX starts the compressor flat out and the
+/// outdoor unit is loud (heard 2026-12-09); at 26 the unit throttles against its ceiling sensor.
+pub const HEAT_NIGHT_SET: i64 = 26;
+pub const HEAT_NIGHT_FLOOR: f64 = 20.0;
 /// Room-sensor thermostat hysteresis around the target.
 pub const EYE_ON_BELOW: f64 = 0.3;
 pub const EYE_OFF_ABOVE: f64 = 0.2;
@@ -67,6 +71,8 @@ pub const HEAT_FAN_HOME: i64 = 4;
 pub const HEAT_FAN_AWAY: i64 = 0;
 pub const HEAT_FAN_HOLD: i64 = 4;
 pub const HEAT_FAN_BOOST: i64 = 5;
+/// Evening and night (`is_evening`): Low. At MediumHigh the indoor fan rumbles (heard 2026-12-09).
+pub const HEAT_FAN_NIGHT: i64 = 1;
 /// Turbo after the room has been at least this far behind the target ...
 pub const TURBO_ON_DELTA: f64 = 0.5;
 /// ... for this many minutes, held until the target is reached.
@@ -121,6 +127,12 @@ pub fn is_evening(now: NaiveDateTime) -> bool {
     t >= hm(EVENING_FROM) || t < hm(EVENING_TO)
 }
 
+/// Quiet heating (HEAT_NIGHT_SET, HEAT_FAN_NIGHT, no turbo) in the evening and at night,
+/// but never below `HEAT_NIGHT_FLOOR` in the room (user: the flat must not drop under 20 °C).
+pub fn quiet_night(now: NaiveDateTime, room: f64) -> bool {
+    is_evening(now) && room >= HEAT_NIGHT_FLOOR
+}
+
 pub fn light_on(now: NaiveDateTime) -> bool {
     let t = time_of(now);
     hm(LIGHT_ON) <= t && t < hm(LIGHT_OFF)
@@ -162,14 +174,16 @@ pub fn dry_by_rh(rh: Option<f64>, cur_mode: Option<i64>) -> bool {
 /// Room-sensor thermostat: heat (SET_MAX) from target - EYE_ON_BELOW, idle (HEAT_IDLE_SET)
 /// from target + EYE_OFF_ABOVE, keep the previous state in between (default: heating).
 /// Returns the SetTem to send and the new state.
-pub fn heat_setpoint(on: Option<bool>, room: f64, target: f64) -> (i64, bool) {
+/// At night heating sends `HEAT_NIGHT_SET` instead of `SET_MAX`.
+pub fn heat_setpoint(on: Option<bool>, room: f64, target: f64, night: bool) -> (i64, bool) {
     let mut on = on.unwrap_or(true);
     if room <= target - EYE_ON_BELOW {
         on = true;
     } else if room >= target + EYE_OFF_ABOVE {
         on = false;
     }
-    (if on { SET_MAX } else { HEAT_IDLE_SET }, on)
+    let heat = if night { HEAT_NIGHT_SET } else { SET_MAX };
+    (if on { heat } else { HEAT_IDLE_SET }, on)
 }
 
 pub const TIME_FMT: &str = "%Y-%m-%dT%H:%M:%S";
@@ -203,11 +217,13 @@ pub fn turbo_wanted(
 
 /// Fan speed while heating. Not driven by the gap: around the target it would
 /// flip 2 <-> 3 every minute and the unit beeps on each change.
-pub fn heat_fan(turbo: i64, home: bool, send: i64) -> i64 {
+pub fn heat_fan(turbo: i64, home: bool, send: i64, night: bool) -> i64 {
     if turbo != 0 {
         HEAT_FAN_BOOST
     } else if !home {
         HEAT_FAN_AWAY
+    } else if night {
+        HEAT_FAN_NIGHT
     } else if send >= SET_MAX {
         HEAT_FAN_HOLD
     } else {

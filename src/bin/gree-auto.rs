@@ -159,11 +159,13 @@ fn run(
         }
     };
     want("Mod", mode);
+    // Evening and night: quiet. Lower SetTem (outdoor compressor), Low fan, no turbo (High fan).
+    let night = rules::quiet_night(now, room);
     let send = if mode != MODE_HEAT {
         target as i64
     } else if eye.is_some() {
         let on = st.get("eye_heat_on").and_then(Value::as_bool);
-        let (set, on) = rules::heat_setpoint(on, room, target);
+        let (set, on) = rules::heat_setpoint(on, room, target, night);
         st.insert("eye_heat_on".into(), json!(on));
         set
     } else {
@@ -187,7 +189,7 @@ fn run(
         .get("behind_since")
         .and_then(Value::as_str)
         .map(str::to_string);
-    let turbo = rules::turbo_wanted(&mut behind, now, home, gap, int("Tur"));
+    let turbo = rules::turbo_wanted(&mut behind, now, home && !night, gap, int("Tur"));
     match behind {
         Some(b) => st.insert("behind_since".into(), json!(b)),
         None => st.remove("behind_since"),
@@ -196,7 +198,7 @@ fn run(
     if mode == MODE_HEAT {
         want("SwUpDn", HEAT_SWING);
         want("SwingLfRig", HEAT_SWING_LR);
-        want("WdSpd", rules::heat_fan(turbo, home, send));
+        want("WdSpd", rules::heat_fan(turbo, home, send, night));
     }
 
     let head = format!("home={home} [{who}] | room {room}C target {target}C SetTem {send}");

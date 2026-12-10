@@ -143,7 +143,7 @@ fn turbo_only_after_a_sustained_lag() {
 fn room_sensor_thermostat_hysteresis() {
     let mut on = None;
     let mut step = |room, target| {
-        let (set, now_on) = heat_setpoint(on, room, target);
+        let (set, now_on) = heat_setpoint(on, room, target, false);
         on = Some(now_on);
         set
     };
@@ -153,6 +153,23 @@ fn room_sensor_thermostat_hysteresis() {
     assert_eq!(step(22.8, 23.0), HEAT_IDLE_SET);
     assert_eq!(step(22.7, 23.0), SET_MAX);
     assert_eq!(step(22.9, 21.0), HEAT_IDLE_SET);
+    assert_eq!(
+        heat_setpoint(None, 20.5, 21.0, true),
+        (HEAT_NIGHT_SET, true)
+    );
+    assert_eq!(
+        heat_setpoint(Some(true), 21.3, 21.0, true),
+        (HEAT_IDLE_SET, false)
+    );
+}
+
+#[test]
+fn quiet_only_at_night_and_above_the_floor() {
+    assert!(quiet_night(at(2026, 12, 9, 23, 0), 20.5));
+    assert!(quiet_night(at(2026, 12, 10, 6, 59), 20.0));
+    assert!(!quiet_night(at(2026, 12, 9, 23, 0), 19.9));
+    assert!(!quiet_night(at(2026, 12, 10, 7, 0), 21.0));
+    assert!(!quiet_night(at(2026, 12, 9, 19, 59), 21.0));
 }
 
 #[test]
@@ -166,10 +183,12 @@ fn humidity_and_dew_point() {
 
 #[test]
 fn heating_fan() {
-    assert_eq!(heat_fan(1, true, 30), 5);
-    assert_eq!(heat_fan(0, false, 30), 0);
-    assert_eq!(heat_fan(0, true, SET_MAX), HEAT_FAN_HOLD);
-    assert_eq!(heat_fan(0, true, SET_MAX - 2), HEAT_FAN_HOME);
+    assert_eq!(heat_fan(1, true, 30, false), 5);
+    assert_eq!(heat_fan(0, false, 30, false), 0);
+    assert_eq!(heat_fan(0, true, SET_MAX, false), HEAT_FAN_HOLD);
+    assert_eq!(heat_fan(0, true, SET_MAX - 2, false), HEAT_FAN_HOME);
+    assert_eq!(heat_fan(0, true, SET_MAX, true), HEAT_FAN_NIGHT);
+    assert_eq!(heat_fan(0, false, SET_MAX, true), HEAT_FAN_AWAY);
 }
 
 #[test]
