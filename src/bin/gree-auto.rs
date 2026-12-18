@@ -70,13 +70,6 @@ fn run(
     dry: bool,
     log: &dyn Fn(&str),
 ) -> ExitCode {
-    // A manual change from the web UI pauses the automation until `manual_until`.
-    if let Some(mu) = auto::manual_until(st, now) {
-        log(&format!("manual mode until {mu}, not touching the unit"));
-        return ExitCode::SUCCESS;
-    }
-    st.remove("manual_until");
-
     let seen = auto::presence(&ac.phones);
     if !seen.is_empty() || !st.contains_key("last_seen") {
         st.insert("last_seen".into(), json!(now.format(TIME_FMT).to_string()));
@@ -93,6 +86,18 @@ fn run(
         seen.join(", ")
     };
     st.insert("home".into(), json!(home));
+    // names from [auto.phones] for the web UI; empty while only the away grace period keeps `home`
+    st.insert("seen".into(), json!(seen));
+
+    // A manual change from the web UI pauses the automation until `manual_until`.
+    // Presence is still tracked, so the web UI shows it and the away timer stays right.
+    if let Some(mu) = auto::manual_until(st, now) {
+        log(&format!(
+            "manual mode until {mu}, not touching the unit | home={home} [{who}]"
+        ));
+        return ExitCode::SUCCESS;
+    }
+    st.remove("manual_until");
 
     let (out, wx_err) = auto::outdoor_mean(st, now, ac.latitude, ac.longitude);
     if let Some(e) = wx_err {
