@@ -13,7 +13,7 @@ It runs one Gree wall unit (a Syen Bora Plus) in a flat without the vendor cloud
 |---|---|---|
 | `gree-ac` | anywhere | command line: pair, read state, set mode, temperature, fan, swing |
 | `gree-auto` | Raspberry Pi, cron every minute | decides mode and temperature from who is home, the room sensor, the season and the outdoor temperature |
-| `gree-ui` | Raspberry Pi, systemd | web page for the phone: status, manual changes, which pause the automation for 2 hours |
+| `gree-ui` | Raspberry Pi, systemd | web page for the phone: who is home, mode, temperature, fan speed, louvres, Turbo, Quiet, Eco, Sleep, X-Fan, Health, 8 °C heat, light and daily on and off timers. A manual change pauses the automation for 2 hours |
 | `eye-scan` | Raspberry Pi, systemd | reads a Teltonika EYE temperature and humidity sensor over raw Bluetooth HCI, without bluetoothd |
 | `gree-watch` | router, cron every 5 minutes | puts the unit into Auto if the Pi stops answering |
 
@@ -53,6 +53,8 @@ gree-auto --config config.toml --dry-run     # show the decision, send nothing
 ```
 
 [deploy/](deploy/) has the systemd units and cron lines. `gree-ui` listens on localhost and has no login, so publish it only to a trusted network, for example with `tailscale serve --bg --https=8088 http://127.0.0.1:8089`.
+
+The Gree app keeps its timers in the vendor cloud, so `gree-ui` runs them itself and stores them in `timers.json` next to the state file. A timer missed by more than 10 minutes, for example while the Pi was down, is skipped rather than run late. Every 15 minutes `gree-ui` also asks Open-Meteo for the current weather at the configured coordinates, for the icon next to the outdoor temperature. The icons are [Framework7 Icons](https://github.com/framework7io/framework7-icons) (MIT).
 
 The rules in `src/auto/rules.rs` encode one household's preferences (heating to 23 °C by day and 21 °C in the evening, for example). Change the constants there for yours.
 

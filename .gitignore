@@ -10,3 +10,9 @@ config.toml
 state.json
 *.log
 .DS_Store
+# design checks (local)
+/.kontrola/
+/.impeccable/
+/.kontrola.json
+# one-off task scripts and results
+/output/

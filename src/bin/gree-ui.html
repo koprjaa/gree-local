@@ -19,11 +19,11 @@
   --fill:rgba(120,120,128,.12);
   --fill-2:rgba(120,120,128,.2);
   --ink:#000;
-  --ink-2:rgba(60,60,67,.6);
+  --ink-2:rgba(60,60,67,.75);
   --ink-3:rgba(60,60,67,.3);
   --sep:rgba(60,60,67,.12);
   --accent:#8e8e93;
-  --on-accent:#fff;
+  --on-accent:#000;
   --red:#ff3b30;
   --green:#34c759;
   --radius:22px;
@@ -61,11 +61,12 @@ body{
   padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
           max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
 }
-.wrap{max-width:30rem;margin:0 auto;display:grid;gap:14px;transition:opacity .2s ease}
+.wrap{max-width:30rem;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;transition:opacity .2s ease}
 body.stale .wrap{opacity:.5}
+.cards,.col{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start}
 
 /* header */
-header{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 2px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 4px 2px}
 h1{font-size:2.125rem;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .status{display:flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
@@ -78,16 +79,20 @@ h1{font-size:2.125rem;line-height:1.1;font-weight:700;letter-spacing:-.022em}
 .label{font-size:.8125rem;font-weight:600;letter-spacing:.01em;color:var(--ink-2);margin-bottom:12px}
 
 /* hero readout */
-.hero{display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px 16px}
-.hero .big{font-size:4.5rem;line-height:.95;font-weight:300;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.hero{display:grid;grid-template-columns:1fr auto;align-items:end;align-content:end;gap:8px 16px}
+.hero .big{font-size:4.5rem;line-height:1;font-weight:300;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .hero .big i{font-style:normal;font-size:.42em;font-weight:400;color:var(--ink-2);vertical-align:.95em;margin-left:2px}
-.hero .cap{font-size:.9375rem;color:var(--ink-2);margin-top:6px}
+.hero .cap{font-size:.9375rem;color:var(--ink-2);margin-top:6px;font-variant-numeric:tabular-nums}
+.hero .outrow{display:flex;align-items:center;gap:6px}
+.hero .outrow + .outrow{margin-top:2px}
+.wx{display:inline-flex}
+.wx svg{width:20px;height:20px;fill:currentColor}
 .hero .side{text-align:right}
-.hero .set{font-size:1.75rem;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums;color:var(--accent)}
+.hero .set{font-size:1.75rem;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums;color:var(--ink)}
 .hero .mode{font-size:1.0625rem;font-weight:600}
-.flags{grid-column:1/-1;font-size:.875rem;color:var(--ink-2)}
+.flags{grid-column:1/-1;font-size:.875rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .flags:empty{display:none}
-.read.off .big,.read.off .set{color:var(--ink-3)}
+.read.off .big,.read.off .set{color:var(--ink-2)}
 
 /* temperature control */
 .dial{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
@@ -110,31 +115,60 @@ input[type=range]::-webkit-slider-thumb{
   box-shadow:0 1px 4px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.06)}
 input[type=range]::-moz-range-thumb{
   width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.scale{display:flex;justify-content:space-between;margin-top:4px;font-size:.75rem;color:var(--ink-3);font-variant-numeric:tabular-nums;padding:0 6px}
+.scale{display:flex;justify-content:space-between;margin-top:4px;font-size:.75rem;color:var(--ink-2);font-variant-numeric:tabular-nums;padding:0 6px}
 
-/* segmented mode control */
+/* segmented controls: mode (5) and fan speed (6) */
 .seg{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--fill);border-radius:12px;padding:2px}
+.seg-6{grid-template-columns:repeat(6,1fr)}
 .seg button{
   border:0;background:transparent;color:var(--ink);font:inherit;font-size:.875rem;font-weight:500;
-  min-height:40px;border-radius:10px;cursor:pointer;
+  min-height:40px;border-radius:10px;cursor:pointer;font-variant-numeric:tabular-nums;
 }
 .seg button[aria-pressed="true"]{background:var(--card);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{background:#636366}}
 
 /* Control Center style tiles */
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{
-  aspect-ratio:1;border:0;border-radius:18px;background:var(--fill);color:var(--ink);
+  min-height:6.25rem;min-width:0;border:0;border-radius:18px;background:var(--fill);color:var(--ink);
   font:inherit;font-size:.8125rem;font-weight:600;cursor:pointer;
   display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px;text-align:left;
 }
-.tile svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* icons: Framework7 Icons (MIT, (c) 2016 Vladimir Kharlampidi), drawn after SF Symbols */
+.tile svg{width:26px;height:26px;fill:currentColor}
 .tile[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.tile .sub{display:block;font-size:.75rem;font-weight:500}
+.tile:disabled{opacity:1;color:var(--ink-2)}
+.tile:disabled svg{opacity:.5}
+.tile .sub:empty{display:none}
+
+/* airflow: label and native select on one row */
+.field,.trow{display:grid;grid-template-columns:7.5rem minmax(0,1fr);align-items:center;gap:12px}
+.field + .field,.trow + .trow{margin-top:10px}
+.ctl{display:flex;align-items:center;gap:10px;min-width:0}
+.ctl > input,.ctl > .when{flex:1;min-width:0}
+/* narrow phones: the label goes above its control, side by side they would clip */
+@media (max-width:26rem){
+  .field,.trow{grid-template-columns:minmax(0,1fr);gap:6px}
+  .field + .field,.trow + .trow{margin-top:14px}
+}
+.field label,.trow .what{font-size:.9375rem}
+select,input[type=time]{
+  font:inherit;font-size:1rem;color:var(--ink);background-color:var(--fill);
+  border:0;border-radius:12px;min-height:44px;padding:0 12px;width:100%;cursor:pointer;
+}
+input[type=time]{font-variant-numeric:tabular-nums}
+
+/* timer rows: label, then time or field with its button */
+.trow .when{font-size:1.0625rem;font-weight:600;font-variant-numeric:tabular-nums;padding:0 12px}
+.btn-s{
+  min-height:44px;min-width:5.5rem;padding:0 18px;border:0;border-radius:22px;background:var(--fill-2);
+  color:var(--ink);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;
+}
 
 /* automation */
 .auto p{font-size:.9375rem;line-height:1.45}
 .auto p b{font-weight:600}
-.auto .tail{display:block;margin-top:8px;font-size:.75rem;line-height:1.4;color:var(--ink-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .resume{
   margin-top:14px;width:100%;min-height:48px;border:0;border-radius:14px;
   background:var(--accent);color:var(--on-accent);font:inherit;font-size:1.0625rem;font-weight:600;cursor:pointer;
@@ -143,40 +177,31 @@ input[type=range]::-moz-range-thumb{
 /* press feedback lives on pointer-down */
 button{transition:transform .12s ease-out,background-color .2s ease,color .2s ease;touch-action:manipulation}
 button:active:not(:disabled){transform:scale(.96)}
-button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
-button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
 [hidden]{display:none!important}
 
-/* desktop: two columns, reading the state on the left, controls on the right */
+/* desktop: two fixed columns, reading the state on the left, functions on the right */
 @media (min-width:56rem){
   body{padding:48px 40px}
-  .wrap{
-    max-width:64rem;gap:20px;
-    grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
-    grid-template-areas:
-      "head head"
-      "err  err"
-      "status mode"
-      "status func"
-      "temp automation";
-    align-items:start;
-  }
-  .a-head{grid-area:head;padding:0 4px 4px}
-  .a-err{grid-area:err}
-  .a-status{grid-area:status;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;padding:28px}
-  .a-temp{grid-area:temp}
-  .a-mode{grid-area:mode}
-  .a-func{grid-area:func}
-  .a-auto{grid-area:automation;align-self:stretch}
+  .wrap{max-width:64rem;gap:20px}
+  .cards{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+  .col{gap:20px}
+  .a-auto{grid-column:1/-1}
+  .a-auto{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px}
+  .a-auto .label{grid-column:1/-1}
+  .resume{width:auto;padding:0 28px;margin-top:0}
+  .a-head{padding:0 4px 4px}
+  .a-status{display:flex;flex-direction:column;justify-content:flex-end;padding:28px 20px}
   h1{font-size:2.5rem}
   .hero{min-height:15rem}
   .hero .big{font-size:7.5rem}
   .hero .set{font-size:2.25rem}
   .hero .mode{font-size:1.25rem}
-  .tile{aspect-ratio:auto;min-height:96px}
+  .tile{min-height:96px}
 }
 @media (min-width:56rem) and (hover:hover){
-  .step:hover,.seg button:hover:not([aria-pressed="true"]),.tile:hover:not([aria-pressed="true"]){background:var(--fill-2)}
+  .step:hover,.btn-s:hover,.seg button:hover:not([aria-pressed="true"]),.tile:hover:not([aria-pressed="true"]):not(:disabled){background:var(--fill-2)}
   .tile[aria-pressed="true"]:hover,.resume:hover{filter:brightness(1.06)}
 }
 @media (prefers-reduced-motion:reduce){
@@ -185,7 +210,7 @@ button:disabled{opacity:.4}
 }
 @media (prefers-contrast:more){
   .card,.err{box-shadow:0 0 0 1px var(--ink-3)}
-  .tile,.step,.seg{box-shadow:inset 0 0 0 1px var(--ink-3)}
+  .tile,.step,.seg,.btn-s,select,input[type=time]{box-shadow:inset 0 0 0 1px var(--ink-3)}
 }
 </style>
 </head>
@@ -199,11 +224,15 @@ button:disabled{opacity:.4}
 
   <div class="err a-err" id="err" role="alert" hidden></div>
 
+  <main class="cards">
+  <div class="col">
+
   <section class="card read a-status" id="read" aria-label="Status">
     <div class="hero">
       <div>
         <div class="big" id="room">--<i>°</i></div>
-        <div class="cap">Room</div>
+        <div class="cap outrow" id="outrow" hidden><span class="wx" id="wx"></span><span id="out"></span></div>
+        <div class="cap outrow"><span class="wx" id="homeic"></span><span id="hometext"></span></div>
       </div>
       <div class="side">
         <div class="mode" id="mode">--</div>
@@ -228,7 +257,7 @@ button:disabled{opacity:.4}
 
   <section class="card a-mode" aria-labelledby="l-mode">
     <div class="label" id="l-mode">Mode</div>
-    <div class="seg" id="modes" role="group" aria-labelledby="l-mode">
+    <div class="seg" role="group" aria-labelledby="l-mode">
       <button data-mod="4">Heat</button>
       <button data-mod="1">Cool</button>
       <button data-mod="2">Dry</button>
@@ -237,39 +266,161 @@ button:disabled{opacity:.4}
     </div>
   </section>
 
+  <section class="card a-fan" aria-labelledby="l-fan">
+    <div class="label" id="l-fan">Fan speed</div>
+    <div class="seg seg-6" role="group" aria-labelledby="l-fan">
+      <button data-fan="0">Auto</button>
+      <button data-fan="1" aria-label="Speed 1">1</button>
+      <button data-fan="2" aria-label="Speed 2">2</button>
+      <button data-fan="3" aria-label="Speed 3">3</button>
+      <button data-fan="4" aria-label="Speed 4">4</button>
+      <button data-fan="5" aria-label="Speed 5">5</button>
+    </div>
+  </section>
+
+  </div>
+  <div class="col">
+
   <section class="card a-func" aria-label="Functions">
     <div class="tiles">
-      <button class="tile pow" id="pow" aria-label="Power">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
-        <span id="powtext">On</span>
+      <button class="tile pow" id="pow">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M 28 28.8 C 29.1 28.8 29.9 27.9 29.9 26.8 L 29.9 5.7 C 29.9 4.5 29.1 3.7 28 3.7 C 26.9 3.7 26.1 4.5 26.1 5.7 L 26.1 26.8 C 26.1 27.9 26.9 28.8 28 28.8 Z M 28 52.3 C 40.7 52.3 51.3 41.7 51.3 29 C 51.3 22.1 48.2 15.8 43.3 11.5 C 41.3 9.8 38.5 12.5 40.8 14.5 C 44.8 18 47.3 23.2 47.3 29 C 47.3 39.7 38.7 48.3 28 48.3 C 17.3 48.3 8.7 39.7 8.7 29 C 8.7 23.2 11.2 18 15.2 14.5 C 17.4 12.5 14.6 9.8 12.7 11.5 C 7.8 15.8 4.7 22.1 4.7 29 C 4.7 41.7 15.3 52.3 28 52.3 Z"/></svg>
+        <span>Power</span>
       </button>
       <button class="tile" data-tog="Tur">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M 13.2 32.5 L 26.4 32.5 L 19.4 51.5 C 18.5 53.9 21 55.2 22.6 53.2 L 43.9 26.6 C 44.3 26.1 44.5 25.6 44.5 25.1 C 44.5 24.2 43.8 23.5 42.8 23.5 L 29.6 23.5 L 36.6 4.5 C 37.5 2.1 35 .8125 33.4 2.8 L 12.1 29.4 C 11.7 29.9 11.5 30.4 11.5 30.9 C 11.5 31.8 12.2 32.5 13.2 32.5 Z"/></svg>
         <span>Turbo</span>
       </button>
-      <button class="tile" data-tog="SvSt">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19 13 11"/></svg>
-        <span>Eco</span>
+      <button class="tile" data-tog="Quiet" data-on="2">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M 39.2 33.4 L 39.2 8.2 C 39.2 6.6 38 5.3 36.4 5.3 C 35.2 5.3 34.5 5.8 33.2 7 L 23.6 16.1 C 23.5 16.2 23.3 16.3 23.2 16.4 L 22.2 16.5 Z M 46.8 50 C 47.5 50.7 48.6 50.7 49.3 50 C 50 49.2 50.1 48.1 49.3 47.4 L 9.2 7.3 C 8.5 6.6 7.3 6.6 6.6 7.3 C 5.9 8 5.9 9.2 6.6 9.8 Z M 36.4 48.3 C 37.8 48.3 38.8 47.5 39.1 46.1 L 11.4 18.5 C 10.7 19.4 10.2 20.7 10.2 22.3 L 10.2 31.4 C 10.2 34.9 12 36.7 15.3 36.7 L 22.3 36.7 C 22.5 36.7 22.7 36.8 22.9 36.9 L 33.2 46.8 C 34.4 47.9 35.3 48.3 36.4 48.3 Z"/></svg>
+        <span>Quiet</span>
+      </button>
+      <button class="tile" data-tog="SvSt" id="eco">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M 28 54.4 C 41.1 54.4 51.9 43.6 51.9 30.5 C 51.9 22.6 47.9 15.5 41.9 11.2 C 40.9 10.4 39.6 10.6 39 11.6 C 38.4 12.6 38.7 13.7 39.6 14.4 C 44.6 18 47.9 23.8 47.9 30.5 C 47.9 41.6 39 50.4 28 50.4 C 16.9 50.4 8.1 41.6 8.1 30.5 C 8.1 21 14.6 13.1 23.5 11.1 L 23.5 14.5 C 23.5 16.1 24.6 16.6 25.9 15.7 L 33.4 10.4 C 34.4 9.7 34.5 8.6 33.4 7.8 L 25.9 2.5 C 24.6 1.6 23.5 2 23.5 3.7 L 23.5 7 C 12.5 9.2 4.1 19 4.1 30.5 C 4.1 43.6 14.9 54.4 28 54.4 Z M 15.9 21.9 C 15.8 23 15.7 24.1 15.7 25.1 C 15.7 33.1 21 39.3 27.8 39.3 C 30.8 39.3 33.6 38 34.8 35.9 C 35.9 37.3 36.5 39 37.3 41.6 C 37.4 41.8 37.7 41.9 37.9 41.8 L 38.7 41.4 C 39.3 41.2 39.5 40.8 39.5 40.2 C 39.5 38.4 37.3 35.8 36.1 34.8 C 31.3 30.3 23.9 32.9 22.1 28 C 22 27.9 22 27.8 22 27.8 C 22 27.6 22.2 27.4 22.3 27.4 C 22.5 27.4 22.6 27.5 22.7 27.7 C 26.4 31.4 31.5 28.2 36.2 32.6 C 36.5 32.9 37 32.8 37 32.4 C 37.1 32 37.1 31.6 37.1 31.1 C 37.1 25.7 33.3 23.4 27.9 23.4 C 26.2 23.4 24.4 23.6 22.8 23.6 C 20.5 23.6 18.4 23.2 17 21.6 C 16.7 21.2 16 21.3 15.9 21.9 Z"/></svg>
+        <span>Eco<span class="sub" id="eco-sub"></span></span>
+      </button>
+      <button class="tile" data-tog="SwhSlp" data-also="SlpMod">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M 38.5 11.1 L 33.2 11.1 L 33.2 11 L 38.6 3.8 C 39.1 3.2 39.3 2.8 39.3 2.3 C 39.3 1.6 38.8 1.2 38 1.2 L 30.5 1.2 C 29.8 1.2 29.2 1.6 29.2 2.4 C 29.2 3.1 29.8 3.6 30.5 3.6 L 35.5 3.6 L 35.5 3.7 L 30 10.9 C 29.5 11.5 29.3 11.9 29.3 12.4 C 29.3 13 29.8 13.5 30.6 13.5 L 38.5 13.5 C 39.2 13.5 39.7 13.1 39.7 12.3 C 39.7 11.6 39.2 11.1 38.5 11.1 Z M 49.5 20.1 L 45.7 20.1 L 45.7 20 L 49.6 14.9 C 50.1 14.3 50.2 13.9 50.2 13.5 C 50.2 12.8 49.7 12.4 49 12.4 L 43.2 12.4 C 42.6 12.4 42.1 12.9 42.1 13.5 C 42.1 14.3 42.6 14.7 43.2 14.7 L 46.6 14.7 L 46.6 14.8 L 42.8 19.9 C 42.3 20.5 42.2 20.8 42.2 21.3 C 42.2 21.9 42.6 22.4 43.4 22.4 L 49.5 22.4 C 50.2 22.4 50.6 22 50.6 21.3 C 50.6 20.5 50.2 20.1 49.5 20.1 Z M 26 54.8 C 34.5 54.8 41.5 50.5 44.6 43 C 45 42.1 44.9 41.3 44.5 40.8 C 44.1 40.4 43.4 40.4 42.6 40.7 C 40.7 41.5 38.4 41.8 36 41.8 C 25.5 41.8 18.6 35.1 18.6 25 C 18.6 22.3 19.2 19.2 19.9 17.8 C 20.3 16.8 20.3 16.1 20 15.6 C 19.5 15.1 18.8 15 17.8 15.3 C 10.3 18.1 5.4 25.9 5.4 34.6 C 5.4 46.2 14.1 54.8 26 54.8 Z M 39.2 28.1 L 35.9 28.1 L 35.9 28 L 39.2 23.6 C 39.7 23 39.9 22.7 39.9 22.3 C 39.9 21.6 39.3 21.3 38.7 21.3 L 33.6 21.3 C 33 21.3 32.5 21.7 32.5 22.3 C 32.5 23 33 23.4 33.6 23.4 L 36.4 23.4 L 36.4 23.5 L 33.2 27.9 C 32.7 28.4 32.6 28.8 32.6 29.2 C 32.6 29.8 33 30.3 33.7 30.3 L 39.2 30.3 C 39.8 30.3 40.2 29.9 40.2 29.2 C 40.2 28.5 39.8 28.1 39.2 28.1 Z"/></svg>
+        <span>Sleep</span>
+      </button>
+      <button class="tile" data-tog="Blo">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M 6.2 21.3 C 9.5 20.2 13 19.7 16.4 19.7 C 20.7 19.7 23.8 20.3 27.9 20.3 C 32.1 20.3 34.8 17.5 34.8 13.8 C 34.8 9.9 31.8 7.2 28.2 7.2 C 25.5 7.2 23.2 8.9 22.2 11.1 C 21.8 11.9 22 12.8 22.8 13.2 C 23.5 13.6 24.5 13.4 25 12.4 C 25.5 11.2 26.7 10.3 28.2 10.3 C 30.2 10.3 31.7 11.6 31.7 13.8 C 31.7 15.9 30.2 17.3 27.9 17.3 C 24 17.3 20.8 16.6 16.4 16.6 C 12.5 16.6 8.7 17.3 5.2 18.4 C 4.2 18.7 3.9 19.5 4.1 20.3 C 4.3 21.1 5.1 21.6 6.2 21.3 Z M 42.8 32.3 C 48.3 32.3 52.1 28.8 52.1 23.9 C 52.1 19.2 48.5 15.7 43.9 15.7 C 39.6 15.7 36.5 18.6 35.9 22.5 C 35.8 23.5 36.3 24.3 37.2 24.4 C 38.1 24.5 38.8 24 39 22.9 C 39.4 20.4 41.4 18.7 43.9 18.7 C 46.8 18.7 49.1 20.9 49.1 23.9 C 49.1 27.1 46.6 29.2 42.8 29.2 C 35.7 29.2 28 25.1 18.6 25.1 C 13.8 25.1 9.3 25.9 5.2 27.4 C 4.3 27.7 3.9 28.5 4.1 29.3 C 4.3 30.1 5.1 30.6 6.2 30.3 C 10 28.8 14 28.2 18.6 28.2 C 27.9 28.2 34.9 32.3 42.8 32.3 Z M 27.9 48.8 C 31.5 48.8 34.3 46.1 34.3 42.3 C 34.3 36.8 28.7 33.7 18.3 33.7 C 13.9 33.7 9.2 34.5 5.2 35.9 C 4.3 36.2 3.9 37 4.1 37.9 C 4.3 38.7 5.1 39.1 6.2 38.8 C 9.9 37.5 14.1 36.7 18.3 36.7 C 26.8 36.7 31.3 38.9 31.3 42.3 C 31.3 44.4 29.8 45.7 27.9 45.7 C 26.1 45.7 25 44.5 24.6 42.5 C 24.5 41.7 23.9 40.9 22.8 41 C 21.8 41.1 21.4 42 21.5 42.9 C 21.9 46.2 24.3 48.8 27.9 48.8 Z"/></svg>
+        <span>X-Fan</span>
+      </button>
+      <button class="tile" data-tog="Health">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M 26.7 12.7 C 27 12.7 27.1 12.5 27.2 12.2 C 27.9 8.3 27.9 8.2 31.9 7.5 C 32.2 7.4 32.4 7.2 32.4 7 C 32.4 6.7 32.2 6.5 31.9 6.5 C 27.9 5.7 28 5.6 27.2 1.7 C 27.1 1.4 27 1.3 26.7 1.3 C 26.4 1.3 26.3 1.4 26.2 1.7 C 25.4 5.6 25.5 5.7 21.4 6.5 C 21.2 6.5 21 6.7 21 7 C 21 7.2 21.2 7.4 21.4 7.5 C 25.5 8.3 25.5 8.3 26.2 12.2 C 26.3 12.5 26.4 12.7 26.7 12.7 Z M 15.3 28.8 C 15.8 28.8 16.1 28.5 16.1 28.1 C 17 21.8 17.2 21.8 23.7 20.6 C 24.1 20.5 24.4 20.2 24.4 19.8 C 24.4 19.4 24.1 19.1 23.7 19 C 17.2 18.1 17 17.9 16.1 11.5 C 16.1 11.1 15.8 10.8 15.3 10.8 C 14.9 10.8 14.6 11.1 14.6 11.5 C 13.8 17.8 13.5 17.8 7 19 C 6.6 19.1 6.3 19.4 6.3 19.8 C 6.3 20.3 6.6 20.5 7.1 20.6 C 13.5 21.6 13.8 21.8 14.6 28 C 14.6 28.5 14.9 28.8 15.3 28.8 Z M 31.2 54.7 C 31.8 54.7 32.3 54.3 32.4 53.7 C 34.1 40.8 35.9 38.9 48.6 37.5 C 49.2 37.4 49.7 36.9 49.7 36.3 C 49.7 35.7 49.2 35.2 48.6 35.1 C 35.9 33.7 34.1 31.8 32.4 18.9 C 32.3 18.3 31.8 17.9 31.2 17.9 C 30.6 17.9 30.2 18.3 30.1 18.9 C 28.4 31.8 26.6 33.7 13.9 35.1 C 13.2 35.2 12.8 35.7 12.8 36.3 C 12.8 36.9 13.2 37.4 13.9 37.5 C 26.6 39.1 28.3 40.8 30.1 53.7 C 30.2 54.3 30.6 54.7 31.2 54.7 Z"/></svg>
+        <span>Health</span>
+      </button>
+      <button class="tile" data-tog="StHt" id="stht">
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M 18.3 55 C 25.1 55 30.6 49.5 30.6 42.7 C 30.6 39.2 29.1 36.1 26.3 33.5 C 25.8 33.1 25.7 32.8 25.7 32.1 L 25.7 25.2 L 32.9 20.9 L 32.8 29 L 28.9 31.3 C 28.2 31.7 27.9 32.4 28.3 33 C 28.6 33.6 29.3 33.7 30 33.4 L 32.8 31.8 L 32.8 35.4 C 32.8 36.2 33.2 36.8 34 36.8 C 34.8 36.8 35.3 36.1 35.3 35.4 L 35.3 31.8 L 38.1 33.4 C 38.7 33.7 39.4 33.6 39.8 33 C 40.1 32.4 39.8 31.7 39.2 31.3 L 35.3 29 L 35.2 20.9 L 42.1 25 L 42.1 29.6 C 42.1 30.3 42.6 30.9 43.3 30.9 C 44 30.9 44.5 30.3 44.5 29.6 L 44.5 26.4 L 47.6 28.2 C 48.3 28.6 49.1 28.5 49.5 27.9 C 49.9 27.2 49.6 26.4 48.9 26 L 45.7 24.2 L 48.5 22.6 C 49.2 22.2 49.4 21.5 49.1 20.9 C 48.7 20.3 48 20.2 47.3 20.6 L 43.3 22.9 L 36.4 18.9 L 43.4 14.9 L 47.4 17.2 C 48 17.6 48.7 17.5 49.1 16.8 C 49.5 16.3 49.2 15.6 48.6 15.2 L 45.8 13.6 L 48.9 11.8 C 49.7 11.4 49.9 10.7 49.5 10 C 49.2 9.3 48.4 9.2 47.7 9.5 L 44.5 11.4 L 44.5 8.2 C 44.5 7.4 44.1 6.9 43.4 6.9 C 42.6 6.9 42.2 7.4 42.2 8.2 L 42.2 12.8 L 35.2 16.9 L 35.3 8.7 L 39.2 6.4 C 39.9 6 40.1 5.4 39.8 4.8 C 39.4 4.2 38.7 4 38.1 4.4 L 35.3 6 L 35.3 2.5 C 35.3 1.7 34.8 1 34 1 C 33.3 1 32.8 1.7 32.8 2.5 L 32.8 6 L 30 4.4 C 29.3 4 28.6 4.2 28.3 4.8 C 27.9 5.4 28.2 6 28.9 6.4 L 32.8 8.7 L 32.9 16.9 L 25.7 12.6 L 25.7 11.1 C 25.7 6.2 22.7 2.9 18.3 2.9 C 13.9 2.9 10.9 6.2 10.9 11.1 L 10.9 32.1 C 10.9 32.8 10.8 33.1 10.3 33.5 C 7.5 36.1 6.1 39.2 6.1 42.7 C 6.1 49.5 11.5 55 18.3 55 Z M 18.3 51.6 C 13.5 51.6 9.5 47.6 9.5 42.7 C 9.5 39.8 10.9 37.2 13.4 35.5 C 14.1 35 14.4 34.6 14.4 33.6 L 14.4 11.2 C 14.4 8.1 16 6.2 18.3 6.2 C 20.7 6.2 22.2 8.1 22.2 11.2 L 22.2 33.6 C 22.2 34.6 22.5 35 23.3 35.5 C 25.7 37.2 27.1 39.8 27.1 42.7 C 27.1 47.6 23.2 51.6 18.3 51.6 Z M 31.7 18.9 L 25.7 22.3 L 25.7 15.5 Z M 18.3 48.4 C 21.4 48.4 24 45.9 24 42.7 C 24 40.5 22.7 38.7 20.9 37.7 C 20.2 37.3 19.9 37 19.9 35.9 L 19.9 31.3 C 19.9 30.1 19.2 29.3 18.3 29.3 C 17.4 29.3 16.7 30.1 16.7 31.3 L 16.7 35.9 C 16.7 37 16.4 37.3 15.7 37.7 C 13.9 38.7 12.6 40.5 12.6 42.7 C 12.6 45.9 15.2 48.4 18.3 48.4 Z"/></svg>
+        <span>8° heat<span class="sub" id="stht-sub"></span></span>
       </button>
       <button class="tile" data-tog="Lig">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.1.9 1.8V16h5.2v-.3c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg>
+        <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M 19.5 43.2 L 36.5 43.2 C 37.3 43.2 37.8 42.7 37.8 41.9 L 37.8 38.1 C 37.8 32.4 46 28.8 46 18.7 C 46 8 38.8 .8711 28 .8711 C 17.2 .8711 10 8 10 18.7 C 10 28.8 18.2 32.4 18.2 38.1 L 18.2 41.9 C 18.2 42.7 18.7 43.2 19.5 43.2 Z M 20.4 49.5 L 35.6 49.5 C 36.8 49.5 37.8 48.5 37.8 47.3 C 37.8 46.1 36.8 45.1 35.6 45.1 L 20.4 45.1 C 19.2 45.1 18.2 46.1 18.2 47.3 C 18.2 48.5 19.2 49.5 20.4 49.5 Z M 28 55.1 C 31.2 55.1 33.5 53.7 33.7 51.4 L 22.2 51.4 C 22.5 53.7 24.7 55.1 28 55.1 Z"/></svg>
         <span>Light</span>
       </button>
     </div>
   </section>
 
+  <section class="card a-air" aria-labelledby="l-air">
+    <div class="label" id="l-air">Airflow</div>
+    <div class="field">
+      <label for="swud">Up and down</label>
+      <select id="swud" data-col="SwUpDn">
+        <option value="0">Default</option>
+        <option value="1">Swing full range</option>
+        <option value="2">Fixed top</option>
+        <option value="3">Fixed upper middle</option>
+        <option value="4">Fixed middle</option>
+        <option value="5">Fixed lower middle</option>
+        <option value="6">Fixed bottom</option>
+        <option value="7">Swing top</option>
+        <option value="8">Swing upper middle</option>
+        <option value="9">Swing middle</option>
+        <option value="10">Swing lower middle</option>
+        <option value="11">Swing bottom</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="swlr">Left and right</label>
+      <select id="swlr" data-col="SwingLfRig">
+        <option value="0">Default</option>
+        <option value="1">Swing full range</option>
+        <option value="2">Fixed left</option>
+        <option value="3">Fixed left center</option>
+        <option value="4">Fixed center</option>
+        <option value="5">Fixed right center</option>
+        <option value="6">Fixed right</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="card a-timer" aria-labelledby="l-timer">
+    <div class="label" id="l-timer">Timer, every day</div>
+    <div class="trow" data-timer="on">
+      <label class="what" for="t-on">Turn on</label>
+      <div class="ctl">
+        <input type="time" id="t-on">
+        <span class="when" hidden></span>
+        <button class="btn-s" data-name="turn-on">Set</button>
+      </div>
+    </div>
+    <div class="trow" data-timer="off">
+      <label class="what" for="t-off">Turn off</label>
+      <div class="ctl">
+        <input type="time" id="t-off">
+        <span class="when" hidden></span>
+        <button class="btn-s" data-name="turn-off">Set</button>
+      </div>
+    </div>
+  </section>
+
+  </div>
+
   <section class="card auto a-auto" aria-labelledby="l-auto">
     <div class="label" id="l-auto">Automation</div>
     <p id="autotext">Loading</p>
-    <span class="tail" id="autolast"></span>
     <button class="resume" id="resume" hidden>Back to automation</button>
   </section>
+
+  </main>
 
 </div>
 
 <script>
 const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 const MODES = {0:"Auto",1:"Cool",2:"Dry",3:"Fan",4:"Heat"};
+// WMO weather codes from Open-Meteo, grouped the way a weather app shows them
+const HOME_ICONS = {
+  yes: '<path d="M .6249 27.8 C .6249 28.9 1.5 29.6 2.6 29.6 C 3.3 29.6 3.8 29.3 4.3 28.8 L 27.2 8 C 27.4 7.7 27.7 7.6 28 7.6 C 28.3 7.6 28.6 7.7 28.8 8 L 51.7 28.8 C 52.2 29.3 52.7 29.6 53.4 29.6 C 54.5 29.6 55.4 28.9 55.4 27.8 C 55.4 27.1 55.1 26.7 54.7 26.3 L 46.6 18.9 L 46.6 5 C 46.6 4 45.9 3.4 44.9 3.4 L 41.8 3.4 C 40.8 3.4 40.1 4 40.1 5 L 40.1 13 L 30.8 4.5 C 30 3.8 29 3.4 28 3.4 C 27 3.4 26 3.8 25.2 4.5 L 1.3 26.3 C .9062 26.7 .6249 27.1 .6249 27.8 Z M 7.3 47.5 C 7.3 50.7 9.3 52.6 12.6 52.6 L 22.1 52.6 L 22.1 36 C 22.1 34.9 22.8 34.2 23.9 34.2 L 32.2 34.2 C 33.2 34.2 34 34.9 34 36 L 34 52.6 L 43.4 52.6 C 46.7 52.6 48.7 50.7 48.7 47.5 L 48.7 30.3 L 28.8 12.4 C 28.5 12.2 28.2 12.1 28 12.1 C 27.7 12.1 27.4 12.2 27.2 12.4 L 7.3 30.4 Z"/>',
+  no:  '<path d="M 12.6 52.6 L 43.4 52.6 C 46.7 52.6 48.7 50.8 48.7 47.5 L 48.7 26.1 L 51.7 28.8 C 52.2 29.3 52.7 29.6 53.4 29.6 C 54.5 29.6 55.4 28.9 55.4 27.8 C 55.4 27.1 55.1 26.7 54.7 26.3 L 46.5 18.8 L 46.5 5 C 46.5 4 45.9 3.4 44.9 3.4 L 41.8 3.4 C 40.8 3.4 40.1 4 40.1 5 L 40.1 13 L 30.8 4.5 C 30 3.8 29 3.4 28 3.4 C 27 3.4 26 3.8 25.2 4.5 L 1.3 26.3 C .9064 26.7 .6251 27.1 .6251 27.8 C .6251 28.9 1.5 29.6 2.6 29.6 C 3.3 29.6 3.8 29.3 4.3 28.8 L 7.3 26.1 L 7.3 47.5 C 7.3 50.8 9.3 52.6 12.6 52.6 Z M 34.8 33.3 C 34.8 32.2 34 31.6 33 31.6 L 23 31.6 C 22 31.6 21.2 32.2 21.2 33.3 L 21.2 48.9 L 13.4 48.9 C 11.9 48.9 11.1 48.1 11.1 46.5 L 11.1 22.6 L 27.2 8 C 27.4 7.8 27.7 7.6 28 7.6 C 28.3 7.6 28.6 7.7 28.8 8 L 44.9 22.6 L 44.9 46.5 C 44.9 48.1 44.1 48.9 42.6 48.9 L 34.8 48.9 Z"/>',
+};
+const WX_ICONS = {
+  sun: '<path d="M 30 4.6 C 30 3.5 29.1 2.6 28 2.6 C 26.9 2.6 26 3.5 26 4.6 L 26 9.5 C 26 10.6 26.9 11.6 28 11.6 C 29.1 11.6 30 10.6 30 9.5 Z M 39.6 13.5 C 38.8 14.3 38.8 15.6 39.6 16.4 C 40.4 17.2 41.7 17.2 42.5 16.4 L 46 12.9 C 46.8 12.1 46.8 10.8 46 10 C 45.2 9.2 43.9 9.2 43.1 10 Z M 13.5 16.4 C 14.3 17.2 15.6 17.2 16.4 16.4 C 17.2 15.7 17.2 14.3 16.4 13.5 L 12.9 10 C 12.2 9.3 10.8 9.2 10 10 C 9.3 10.8 9.3 12.1 10 12.9 Z M 28 16 C 21.5 16 16 21.5 16 28 C 16 34.5 21.5 40 28 40 C 34.5 40 39.9 34.5 39.9 28 C 39.9 21.5 34.5 16 28 16 Z M 51.3 30 C 52.4 30 53.4 29.1 53.4 28 C 53.4 26.9 52.4 26 51.3 26 L 46.4 26 C 45.3 26 44.4 26.9 44.4 28 C 44.4 29.1 45.3 30 46.4 30 Z M 4.7 26 C 3.6 26 2.6 26.9 2.6 28 C 2.6 29.1 3.6 30 4.7 30 L 9.6 30 C 10.7 30 11.6 29.1 11.6 28 C 11.6 26.9 10.7 26 9.6 26 Z M 42.5 39.6 C 41.7 38.8 40.4 38.8 39.6 39.6 C 38.8 40.4 38.8 41.7 39.6 42.5 L 43.1 46 C 43.9 46.8 45.2 46.8 46 46 C 46.8 45.2 46.8 43.9 46 43.1 Z M 10 43.1 C 9.2 43.8 9.2 45.2 10 46 C 10.8 46.7 12.1 46.8 12.9 46 L 16.4 42.5 C 17.2 41.7 17.2 40.4 16.4 39.6 C 15.6 38.8 14.3 38.8 13.5 39.6 Z M 30 46.5 C 30 45.4 29.1 44.4 28 44.4 C 26.9 44.4 26 45.4 26 46.5 L 26 51.4 C 26 52.5 26.9 53.4 28 53.4 C 29.1 53.4 30 52.5 30 51.4 Z"/>',
+  moon: '<path d="M 41.1 36.2 C 28.5 36.2 20.4 28.2 20.4 15.5 C 20.4 12.9 21 9.1 21.8 7.2 C 22 6.6 22.1 6.3 22.1 6.1 C 22.1 5.5 21.6 4.8 20.7 4.8 C 20.4 4.8 19.9 4.8 19.4 5 C 10.7 8.5 4.9 17.8 4.9 27.6 C 4.9 41.4 15.4 51.2 29.1 51.2 C 39.2 51.2 48 45.1 50.9 37.5 C 51.1 37 51.1 36.4 51.1 36.2 C 51.1 35.3 50.4 34.7 49.7 34.7 C 49.4 34.7 49.2 34.8 48.7 34.9 C 46.9 35.5 44 36.2 41.1 36.2 Z"/>',
+  partly: '<path d="M 36 17.8 C 36.9 17.8 37.6 17.1 37.6 16.2 L 37.6 12 C 37.6 11.1 36.9 10.4 36 10.4 C 35.1 10.4 34.4 11.1 34.4 12 L 34.4 16.2 C 34.4 17.1 35.1 17.8 36 17.8 Z M 24.8 21.5 C 25.4 22.2 26.5 22.2 27.1 21.5 C 27.7 20.9 27.7 19.9 27.1 19.3 L 24.1 16.3 C 23.4 15.7 22.4 15.7 21.8 16.3 C 21.2 16.9 21.2 18 21.8 18.6 Z M 44.9 21.5 C 45.5 22.2 46.6 22.2 47.2 21.5 L 50.2 18.6 C 50.8 18 50.8 16.9 50.2 16.3 C 49.5 15.7 48.5 15.7 47.9 16.3 L 44.9 19.3 C 44.3 19.9 44.3 20.9 44.9 21.5 Z M 41 38.8 C 43.8 36.8 45.6 33.9 45.6 30.5 C 45.6 25.2 41.3 20.9 36 20.9 C 32.5 20.9 29.5 22.8 27.8 25.6 C 28.7 26.4 29.4 27.3 29.9 28.4 C 36.3 29 40.4 32.9 41 38.8 Z M 8 49.4 L 28.9 49.4 C 34.4 49.4 38.7 45.3 38.7 39.9 C 38.7 34.6 34.3 30.6 28.6 30.5 C 26.3 26.2 22.3 23.7 17.6 23.7 C 11.3 23.7 6 28.6 5.4 34.9 C 2.1 35.9 0 38.7 0 42.1 C 0 46.4 3.3 49.4 8 49.4 Z M 50.2 32.1 L 54.4 32.1 C 55.3 32.1 56 31.4 56 30.5 C 56 29.6 55.3 28.9 54.4 28.9 L 50.2 28.9 C 49.3 28.9 48.6 29.6 48.6 30.5 C 48.6 31.4 49.3 32.1 50.2 32.1 Z M 47.9 44.7 C 48.5 45.3 49.5 45.3 50.2 44.7 C 50.8 44 50.8 43 50.2 42.4 L 47.2 39.4 C 46.5 38.8 45.5 38.8 44.9 39.4 C 44.3 40.1 44.3 41.1 44.9 41.7 Z"/>',
+  partlyN: '<path d="M 45.4 35.9 C 52 34.7 56 29.3 56 25.8 C 56 25 55.6 24.4 54.9 24.4 C 53.9 24.4 52.4 25.7 49.4 25.7 C 44.2 25.7 40.9 22.6 40.9 17.8 C 40.9 15 42.4 12.9 42.4 11.8 C 42.4 11.2 42 10.7 41.1 10.7 C 37.2 10.9 32.2 15.3 31.1 21 C 31.7 21.6 32.4 22.4 32.9 23.5 C 40.1 24.1 45.3 29.5 45.4 35.9 Z M 8.8 46.8 L 31.9 46.8 C 37.9 46.8 42.6 42.2 42.6 36.3 C 42.6 30.4 37.8 26 31.5 26 C 29 21.2 24.5 18.4 19.4 18.4 C 12.5 18.4 6.6 23.8 5.9 30.8 C 2.3 31.9 0 35 0 38.7 C 0 43.5 3.6 46.8 8.8 46.8 Z"/>',
+  cloud: '<path d="M 12.3 45.5 L 41.3 45.5 C 48.8 45.5 54.5 39.9 54.5 32.7 C 54.5 25.4 48.5 19.9 40.6 20 C 37.6 14 32.1 10.5 25.6 10.5 C 16.9 10.5 9.6 17.3 9 26 C 4.4 27.3 1.5 31.1 1.5 35.7 C 1.5 41.5 5.8 45.5 12.3 45.5 Z"/>',
+  fog: '<path d="M 12.3 36.7 L 41.3 36.7 C 48.8 36.7 54.5 31.1 54.5 23.9 C 54.5 16.6 48.5 11.1 40.6 11.2 C 37.6 5.2 32.1 1.7 25.6 1.7 C 16.9 1.7 9.6 8.5 9 17.2 C 4.4 18.5 1.5 22.3 1.5 26.9 C 1.5 32.7 5.8 36.7 12.3 36.7 Z M 43.5 43.4 L 13 43.4 C 12.2 43.4 11.5 44 11.5 44.9 C 11.5 45.7 12.2 46.4 13 46.4 L 43.5 46.4 C 44.3 46.4 45 45.7 45 44.9 C 45 44 44.3 43.4 43.5 43.4 Z M 43.5 51.4 L 13 51.4 C 12.2 51.4 11.5 52 11.5 52.8 C 11.5 53.7 12.2 54.3 13 54.3 L 43.5 54.3 C 44.3 54.3 45 53.7 45 52.8 C 45 52 44.3 51.4 43.5 51.4 Z"/>',
+  drizzle: '<path d="M 12.3 36.1 L 41.3 36.1 C 48.8 36.1 54.5 30.5 54.5 23.3 C 54.5 16 48.5 10.6 40.6 10.6 C 37.6 4.6 32.1 1.1 25.6 1.1 C 16.9 1.1 9.6 7.9 9 16.6 C 4.4 17.9 1.5 21.7 1.5 26.3 C 1.5 32.1 5.8 36.1 12.3 36.1 Z M 31.5 47.3 L 34.6 42.1 C 35 41.3 34.8 40.5 34.1 40.1 C 33.4 39.7 32.6 39.9 32.1 40.7 L 29 46 C 28.7 46.7 28.9 47.5 29.6 47.9 C 30.3 48.3 31.1 48.1 31.5 47.3 Z M 12.9 47.4 L 15.9 42.1 C 16.3 41.4 16.1 40.6 15.4 40.2 C 14.7 39.7 13.9 40 13.5 40.7 L 10.4 46 C 10 46.7 10.2 47.5 10.9 47.9 C 11.6 48.3 12.5 48.1 12.9 47.4 Z M 38.8 54 L 41.9 48.7 C 42.3 48 42.1 47.1 41.4 46.7 C 40.7 46.3 39.9 46.6 39.4 47.3 L 36.4 52.6 C 36 53.3 36.2 54.1 36.9 54.5 C 37.6 54.9 38.4 54.7 38.8 54 Z M 20.2 54 L 23.3 48.7 C 23.7 48 23.4 47.2 22.8 46.7 C 22 46.3 21.2 46.6 20.8 47.3 L 17.7 52.6 C 17.3 53.3 17.5 54.1 18.3 54.5 C 19 54.9 19.8 54.7 20.2 54 Z"/>',
+  rain: '<path d="M 12.3 36.1 L 41.3 36.1 C 48.8 36.1 54.5 30.5 54.5 23.3 C 54.5 16 48.5 10.5 40.6 10.6 C 37.6 4.6 32.1 1.1 25.6 1.1 C 16.9 1.1 9.6 7.9 9 16.6 C 4.4 17.9 1.5 21.7 1.5 26.3 C 1.5 32.1 5.8 36.1 12.3 36.1 Z M 31.5 47.3 L 34.6 42.1 C 35 41.3 34.8 40.5 34.1 40.1 C 33.4 39.7 32.6 39.9 32.1 40.6 L 29 46 C 28.7 46.6 28.9 47.5 29.6 47.9 C 30.3 48.3 31.1 48 31.5 47.3 Z M 37 54 L 43.9 42 C 44.3 41.3 44.1 40.5 43.4 40.1 C 42.8 39.7 41.9 39.9 41.5 40.6 L 34.6 52.6 C 34.2 53.3 34.4 54.1 35.1 54.5 C 35.8 54.9 36.6 54.7 37 54 Z M 12.9 47.3 L 15.9 42.1 C 16.3 41.3 16.1 40.5 15.4 40.1 C 14.7 39.7 13.9 39.9 13.5 40.7 L 10.4 46 C 10 46.7 10.2 47.5 10.9 47.9 C 11.6 48.3 12.5 48.1 12.9 47.3 Z M 18.3 54.1 L 25.2 42.1 C 25.6 41.3 25.4 40.6 24.8 40.1 C 24.1 39.7 23.2 39.9 22.8 40.6 L 15.9 52.6 C 15.5 53.3 15.8 54.1 16.5 54.6 C 17.1 54.9 17.9 54.7 18.3 54.1 Z"/>',
+  snow: '<path d="M 12.3 35.1 L 41.3 35.1 C 48.8 35.1 54.5 29.5 54.5 22.3 C 54.5 15 48.5 9.5 40.6 9.6 C 37.6 3.6 32.1 .7 25.6 .7 C 16.9 .7 9.6 6.9 9 15.6 C 4.4 16.9 1.5 20.7 1.5 25.3 C 1.5 31.1 5.8 35.1 12.3 35.1 Z M 13.4 47.1 C 13.8 47.1 14.1 46.7 14.1 46.3 L 14 44 L 15.8 45.3 C 16.2 45.5 16.7 45.4 16.9 45.1 C 17.1 44.7 17 44.2 16.6 44 L 14.6 43 L 16.6 42 C 17 41.8 17.1 41.3 16.9 40.9 C 16.7 40.6 16.2 40.5 15.8 40.7 L 14 42 L 14.1 39.8 C 14.2 39.3 13.8 38.9 13.4 38.9 C 12.9 38.9 12.6 39.3 12.7 39.8 L 12.8 42 L 10.9 40.7 C 10.6 40.5 10.1 40.5 9.8 40.9 C 9.6 41.3 9.7 41.8 10.2 42 L 12.2 43 L 10.2 44 C 9.7 44.2 9.6 44.7 9.8 45.1 C 10 45.5 10.6 45.5 10.9 45.3 L 12.8 44.1 L 12.7 46.3 C 12.7 46.7 12.9 47.1 13.4 47.1 Z M 39.4 47.1 C 39.8 47.1 40.1 46.7 40.1 46.3 L 39.9 44 L 41.8 45.3 C 42.1 45.5 42.7 45.4 42.9 45.1 C 43.1 44.7 43 44.2 42.5 44 L 40.5 43 L 42.5 42 C 43 41.8 43.1 41.3 42.9 40.9 C 42.7 40.6 42.1 40.5 41.8 40.7 L 39.9 42 L 40.1 39.8 C 40.2 39.3 39.8 38.9 39.4 38.9 C 38.9 38.9 38.6 39.3 38.6 39.8 L 38.8 42 L 36.9 40.7 C 36.5 40.5 36.1 40.5 35.8 40.9 C 35.6 41.3 35.7 41.8 36.1 42 L 38.2 43 L 36.1 44 C 35.7 44.2 35.6 44.7 35.8 45.1 C 36 45.5 36.5 45.5 36.9 45.3 L 38.8 44.1 L 38.7 46.3 C 38.6 46.7 38.9 47.1 39.4 47.1 Z M 26.4 47.1 C 26.8 47.1 27.1 46.7 27.1 46.3 L 27 44 L 28.8 45.3 C 29.1 45.5 29.7 45.4 29.9 45.1 C 30.1 44.7 30 44.2 29.5 44 L 27.5 43 L 29.6 42 C 30 41.8 30.1 41.3 29.9 40.9 C 29.7 40.6 29.1 40.5 28.8 40.7 L 27 42 L 27.1 39.8 C 27.2 39.3 26.8 38.9 26.4 38.9 C 25.9 38.9 25.6 39.3 25.6 39.8 L 25.8 42 L 23.9 40.7 C 23.6 40.5 23.1 40.5 22.8 40.9 C 22.6 41.3 22.7 41.8 23.2 42 L 25.2 43 L 23.2 44 C 22.7 44.2 22.6 44.7 22.8 45.1 C 23 45.5 23.6 45.5 23.9 45.3 L 25.8 44.1 L 25.7 46.3 C 25.6 46.7 25.9 47.1 26.4 47.1 Z M 21.3 55.9 C 21.7 55.9 22 55.5 22 55.1 L 21.9 52.9 L 23.7 54.1 C 24.1 54.3 24.6 54.2 24.8 53.9 C 25 53.5 24.9 53 24.4 52.8 L 22.5 51.8 L 24.5 50.8 C 24.9 50.6 25 50.1 24.8 49.7 C 24.6 49.4 24.1 49.3 23.7 49.5 L 21.9 50.8 L 22 48.5 C 22.1 48.1 21.7 47.7 21.3 47.7 C 20.8 47.7 20.5 48.1 20.6 48.5 L 20.7 50.8 L 18.8 49.5 C 18.5 49.3 18 49.3 17.7 49.7 C 17.5 50.1 17.6 50.6 18.1 50.8 L 20.1 51.8 L 18.1 52.8 C 17.6 53 17.5 53.5 17.7 53.9 C 17.9 54.3 18.5 54.4 18.8 54.1 L 20.7 52.9 L 20.6 55.1 C 20.6 55.5 20.8 55.9 21.3 55.9 Z M 8.3 55.9 C 8.7 55.9 9.1 55.5 9 55.1 L 8.9 52.9 L 10.7 54.1 C 11.1 54.3 11.6 54.2 11.8 53.9 C 12.1 53.5 11.9 53 11.5 52.8 L 9.5 51.8 L 11.5 50.8 C 11.9 50.6 12 50.1 11.9 49.7 C 11.7 49.4 11.1 49.3 10.7 49.5 L 8.9 50.8 L 9.1 48.5 C 9.1 48.1 8.7 47.7 8.3 47.7 C 7.8 47.7 7.6 48.1 7.6 48.5 L 7.7 50.8 L 5.8 49.5 C 5.5 49.3 5 49.3 4.8 49.7 C 4.6 50.1 4.6 50.6 5.1 50.8 L 7.1 51.8 L 5.1 52.8 C 4.6 53 4.5 53.5 4.7 53.9 C 4.9 54.3 5.5 54.4 5.8 54.1 L 7.7 52.9 L 7.6 55.1 C 7.6 55.5 7.8 55.9 8.3 55.9 Z M 34.3 55.9 C 34.7 55.9 35 55.5 35 55.1 L 34.9 52.9 L 36.7 54.1 C 37 54.3 37.6 54.2 37.8 53.9 C 38 53.5 37.9 53 37.4 52.8 L 35.4 51.8 L 37.5 50.8 C 37.9 50.6 38 50.1 37.8 49.7 C 37.6 49.4 37 49.3 36.7 49.5 L 34.9 50.8 L 35 48.5 C 35.1 48.1 34.7 47.7 34.3 47.7 C 33.8 47.7 33.5 48.1 33.5 48.5 L 33.7 50.8 L 31.8 49.5 C 31.5 49.3 31 49.3 30.7 49.7 C 30.5 50.1 30.6 50.6 31.1 50.8 L 33.1 51.8 L 31.1 52.8 C 30.6 53 30.5 53.5 30.7 53.9 C 30.9 54.3 31.5 54.4 31.8 54.1 L 33.7 52.9 L 33.6 55.1 C 33.5 55.5 33.8 55.9 34.3 55.9 Z"/>',
+  storm: '<path d="M 12.3 34.9 L 41.3 34.9 C 48.7 34.9 54.4 29.3 54.4 22.1 C 54.4 14.9 48.4 9.4 40.5 9.5 C 37.5 3.5 32 0 25.6 0 C 17 0 9.7 6.8 9 15.5 C 4.5 16.7 1.6 20.6 1.6 25.1 C 1.6 30.9 5.9 34.9 12.3 34.9 Z M 33.6 43.9 L 28.8 43.9 L 31.1 39.5 C 31.4 39 31.2 38.6 30.7 38.6 L 25.6 38.6 C 24.9 38.6 24.7 38.8 24.5 39.3 L 21.3 46.6 C 21 47.1 21.3 47.5 21.9 47.5 L 26 47.5 L 22.8 55.2 C 22.7 55.6 22.7 55.8 22.9 55.9 C 23.1 56 23.4 55.9 23.7 55.7 L 34 45.1 C 34.5 44.6 34.3 43.9 33.6 43.9 Z"/>',
+};
+function weather(w){
+  if (!w) return null;
+  const c = w.code, day = w.day;
+  if (c === 0)              return [day ? "sun" : "moon", "Clear"];
+  if (c <= 2)               return [day ? "partly" : "partlyN", "Partly cloudy"];
+  if (c === 3)              return ["cloud", "Overcast"];
+  if (c === 45 || c === 48) return ["fog", "Fog"];
+  if (c >= 51 && c <= 57)   return ["drizzle", "Drizzle"];
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return ["rain", "Rain"];
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return ["snow", "Snow"];
+  if (c >= 95)              return ["storm", "Thunderstorm"];
+  return null;
+}
 let cur = null, busy = false, timer = null;
 
 function fillSlider(){
@@ -279,33 +430,68 @@ function fillSlider(){
 
 function paint(d){
   cur = d;
-  const a = d.ac, on = a.Pow === 1;
+  const a = d.ac, on = a.Pow === 1, t = d.timer || {};
   document.body.dataset.mode = on ? String(a.Mod) : "off";
   $("#read").classList.toggle("off", !on);
-  $("#room").innerHTML   = d.room + '<i>°</i>';
+  $("#room").innerHTML   = (Math.round(d.room * 10) / 10) + '<i>°</i>';
+  $("#out").textContent  = a.OutEnvTem ? "Outside " + (a.OutEnvTem - 40) + "°" : "";
+  const wx = weather(d.wx);
+  $("#wx").innerHTML = wx
+    ? '<svg viewBox="0 0 56 56" role="img" aria-label="' + wx[1] + '"><title>' + wx[1] + '</title>' + WX_ICONS[wx[0]] + '</svg>'
+    : "";
+  $("#outrow").hidden = !a.OutEnvTem && !wx;
+  $("#homeic").innerHTML = '<svg viewBox="0 0 56 56" aria-hidden="true">' + HOME_ICONS[d.auto.home ? "yes" : "no"] + '</svg>';
+  const who = d.auto.who || [];
+  $("#hometext").textContent = who.length ? "Home: " + who.join(", ")
+    : d.auto.home ? "Someone home" : "Nobody home";
   $("#target").textContent = a.SetTem + '°';
   $("#mode").textContent = on ? (MODES[a.Mod] || "?") : "Off";
 
   const f = [];
-  if (a.Tur)  f.push("Turbo");
-  if (a.SvSt) f.push("Eco");
-  if (!a.Lig) f.push("Light off");
-  $("#flags").textContent = on ? f.join(", ") : "";
+  if (on && a.Tur)    f.push("Turbo");
+  if (on && a.SvSt)   f.push("Eco");
+  if (on && a.Quiet)  f.push("Quiet");
+  if (on && a.SwhSlp) f.push("Sleep");
+  if (on && !a.Lig)   f.push("Light off");
+  if (t.on)  f.push("On at " + t.on);
+  if (t.off) f.push("Off at " + t.off);
+  if (a.AllErr) f.push("Unit error " + a.AllErr);
+  $("#flags").textContent = f.join(", ");
 
   $("#slider").value = a.SetTem;
   fillSlider();
   $("#pow").setAttribute("aria-pressed", on);
-  $("#powtext").textContent = on ? "On" : "Off";
-  document.querySelectorAll("[data-mod]").forEach(b =>
+  $$("[data-mod]").forEach(b =>
     b.setAttribute("aria-pressed", on && +b.dataset.mod === a.Mod));
-  document.querySelectorAll("[data-tog]").forEach(b =>
+  $$("[data-fan]").forEach(b =>
+    b.setAttribute("aria-pressed", on && +b.dataset.fan === a.WdSpd));
+  $$("[data-tog]").forEach(b =>
     b.setAttribute("aria-pressed", !!a[b.dataset.tog]));
+  // 8 °C frost protection is a heating function; off stays reachable if it is somehow on
+  $("#stht").disabled = !(on && a.Mod === 4) && !a.StHt;
+  // the unit resets Eco (SvSt) within seconds while heating (tested 2026-12-18)
+  $("#eco").disabled = on && a.Mod === 4 && !a.SvSt;
+  $("#stht-sub").textContent = $("#stht").disabled ? "Heat mode only" : "";
+  $("#eco-sub").textContent = $("#eco").disabled ? "Not while heating" : "";
+
+  $$("select[data-col]").forEach(s => {
+    if (document.activeElement !== s) s.value = String(a[s.dataset.col]);
+  });
+
+  $$("[data-timer]").forEach(row => {
+    const at = t[row.dataset.timer], inp = row.querySelector("input"),
+          when = row.querySelector(".when"), btn = row.querySelector("button");
+    inp.hidden = !!at;
+    when.hidden = !at;
+    when.textContent = at || "";
+    btn.textContent = at ? "Cancel" : "Set";
+    btn.setAttribute("aria-label", (at ? "Cancel " : "Set ") + btn.dataset.name + (at ? " timer" : " time"));
+  });
 
   const au = d.auto;
   $("#autotext").innerHTML = au.paused
-    ? 'Paused until <b>' + au.until + '</b>. It takes over again after that.'
-    : '<b>' + au.why + '</b>, target <b>' + au.target + '°</b>. A manual change pauses it for 2 hours.';
-  $("#autolast").textContent = au.last;
+    ? 'Paused until <b>' + au.until + '</b>.'
+    : '<b>' + au.why + '</b>, target <b>' + au.target + '°</b>.';
   $("#resume").hidden = !au.paused;
 
   $("#ts").textContent = d.ts;
@@ -337,21 +523,42 @@ async function call(url, opts, netMsg){
 
 const pull = () => busy ? undefined : call("/api/state", undefined, "Server not responding.");
 
-async function push(vals){
+async function post(url, body, netMsg){
   if (busy) return;
   busy = true;
   document.body.classList.add("stale");
-  await call("/api/set", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(vals)}, "Command failed.");
+  await call(url, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)}, netMsg);
   busy = false;
 }
+const push = vals => post("/api/set", vals, "Command failed.");
 
 $("#pow").onclick = () => push({Pow: cur && cur.ac.Pow ? 0 : 1});
-document.querySelectorAll("[data-mod]").forEach(b =>
+$$("[data-mod]").forEach(b =>
   b.onclick = () => push({Mod: +b.dataset.mod}));
-document.querySelectorAll("[data-tog]").forEach(b =>
-  b.onclick = () => push({[b.dataset.tog]: cur && cur.ac[b.dataset.tog] ? 0 : 1}));
-document.querySelectorAll("[data-step]").forEach(b =>
+$$("[data-fan]").forEach(b =>
+  b.onclick = () => push({WdSpd: +b.dataset.fan}));
+$$("[data-tog]").forEach(b => b.onclick = () => {
+  const was = !!(cur && cur.ac[b.dataset.tog]);
+  const vals = {[b.dataset.tog]: was ? 0 : (+b.dataset.on || 1)};
+  if (b.dataset.also) vals[b.dataset.also] = was ? 0 : 1;
+  push(vals);
+});
+$$("[data-step]").forEach(b =>
   b.onclick = () => push({SetTem: (+$("#slider").value) + (+b.dataset.step)}));
+$$("select[data-col]").forEach(s =>
+  s.onchange = () => push({[s.dataset.col]: +s.value}));
+
+$$("[data-timer]").forEach(row => {
+  const key = row.dataset.timer, inp = row.querySelector("input");
+  row.querySelector("button").onclick = () => {
+    if (cur && cur.timer && cur.timer[key])
+      return post("/api/timer", {[key]: null}, "Could not cancel the timer.");
+    // the browser's own bubble names the fix and is announced by screen readers
+    inp.setCustomValidity(inp.value ? "" : "Choose a time first.");
+    if (!inp.reportValidity()) return;
+    post("/api/timer", {[key]: inp.value}, "Could not set the timer.");
+  };
+});
 
 $("#slider").oninput = () => {            // instant feedback, command only after release
   fillSlider();
