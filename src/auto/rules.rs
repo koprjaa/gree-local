@@ -64,8 +64,9 @@ pub const DRY_SLOTS: [((u32, u32), (u32, u32)); 0] = [];
 pub const SUMMER_FROM: f64 = 18.0;
 pub const WINTER_BELOW: f64 = 10.0;
 
-/// Heating: louvres fixed low (SwUpDn 6 = FixedLower), full horizontal swing.
-pub const HEAT_SWING: i64 = 6;
+/// Heating: louvres one step above the lowest (SwUpDn 5 = FixedLowerMiddle), full horizontal swing.
+/// In a 30 min test it warmed the desk about 0.2 °C more than FixedLower (6).
+pub const HEAT_SWING: i64 = 5;
 pub const HEAT_SWING_LR: i64 = 1;
 pub const HEAT_FAN_HOME: i64 = 4;
 pub const HEAT_FAN_AWAY: i64 = 0;
